@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Следы злодея</title>
+    <!-- Подключаем красивый рукописный шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* ФОН: Делаем текстуру бумаги через CSS градиенты */
+            background-color: #eaddcf; 
+            background-image: 
+                radial-gradient(#d7ccc8 15%, transparent 16%),
+                radial-gradient(#d7ccc8 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            font-family: 'Marck Script', cursive;
+            overflow: hidden;
+        }
+
+        /* Контейнер игры (Свиток) */
+        #game-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            /* Полупрозрачный кремовый фон для текста */
+            background-color: rgba(255, 253, 231, 0.95); 
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            text-align: center;
+            border: 3px solid #d4af37; /* Золотая рамка */
+        }
+
+        h1 {
+            color: #8b0000;
+            font-size: 3.5rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        p.instruction {
+            font-size: 1.6rem;
+            color: #5d4037;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* Текст задания */
+        .quest-text {
+            font-size: 2rem;
+            line-height: 2.4;
+            color: #3e2723;
+            text-align: justify;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        /* Выпадающие списки */
+        select {
+            font-family: 'Marck Script', cursive;
+            font-size: 1.8rem;
+            padding: 5px 15px;
+            border: 2px solid #8b4513;
+            border-radius: 8px;
+            background-color: #fff8e1;
+            color: #3e2723;
+            cursor: pointer;
+            outline: none;
+            margin: 0 5px;
+            transition: all 0.3s;
+            appearance: none;
+            -webkit-appearance: none;
+            /* Кастомная стрелочка */
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B4513%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px top 50%;
+            background-size: 14px auto;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        select:hover {
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+            transform: scale(1.05);
+        }
+
+        select.correct {
+            border-color: #2ecc71;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        select.wrong {
+            border-color: #e74c3c;
+            background-color: #ffebee;
+            color: #c62828;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Кнопка проверки */
+        .check-btn {
+            font-family: 'Marck Script', cursive;
+            font-size: 2rem;
+            background: linear-gradient(to bottom, #fbc02d, #f57f17);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(245, 127, 23, 0.4);
+            transition: transform 0.2s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            border: 2px solid #fff;
+        }
+
+        .check-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(to bottom, #fdd835, #f9a825);
+        }
+
+        .check-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Сообщение об успехе */
+        #success-message {
+            display: none;
+            margin-top: 30px;
+            font-size: 2.2rem;
+            color: #2e7d32;
+            font-weight: bold;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .quest-text { font-size: 1.5rem; line-height: 2; }
+            select { font-size: 1.4rem; padding: 5px 10px; min-width: 50px; }
+            #game-container { padding: 20px; width: 95%; }
+            .check-btn { font-size: 1.6rem; padding: 12px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Следы злодея</h1>
+        <p class="instruction">Выберите из списка подходящие буквы</p>
+
+        <div class="quest-text">
+            Пр<select id="q1"><option value=""></option><option value="и">и</option><option value="е">е</option></select>быв в мой лагерь, немедленно пр<select id="q2"><option value=""></option><option value="и">и</option><option value="е">е</option></select>ступите к пр<select id="q3"><option value=""></option><option value="и">и</option><option value="е">е</option></select>готовлению ледяных оков. Нужно пр<select id="q4"><option value=""></option><option value="и">и</option><option value="е">е</option></select>порошить снегом тропы и пр<select id="q5"><option value=""></option><option value="и">и</option><option value="е">е</option></select>градить путь хранителям. Пр<select id="q6"><option value=""></option><option value="и">и</option><option value="е">е</option></select>несите мою волшебную книгу пр<select id="q7"><option value=""></option><option value="и">и</option><option value="е">е</option></select>мудрости!
+        </div>
+
+        <button class="check-btn" onclick="checkAnswers()">Проверить свиток</button>
+
+        <div id="success-message">
+            Блестяще! Нажмите на шарик над крыльцом ;)
+        </div>
+    </div>
+
+    <script>
+        // Правильные ответы
+        const correctAnswers = {
+            'q1': 'и', 'q2': 'и', 'q3': 'и', 'q4': 'и',
+            'q5': 'е', 'q6': 'и', 'q7': 'е'
+        };
+
+        function checkAnswers() {
+            let allCorrect = true;
+            let count = 0;
+
+            for (let i = 1; i <= 7; i++) {
+                const select = document.getElementById('q' + i);
+                const userAnswer = select.value;
+                const trueAnswer = correctAnswers['q' + i];
+
+                select.classList.remove('correct', 'wrong');
+
+                if (userAnswer === "") {
+                    allCorrect = false;
+                    select.classList.add('wrong'); 
+                } else if (userAnswer === trueAnswer) {
+                    select.classList.add('correct');
+                    count++;
+                } else {
+                    select.classList.add('wrong');
+                    allCorrect = false;
+                }
+            }
+
+            if (allCorrect && count === 7) {
+                document.getElementById('success-message').style.display = 'block';
+            } else {
+                document.getElementById('success-message').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
